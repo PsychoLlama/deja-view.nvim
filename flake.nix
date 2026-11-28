@@ -17,25 +17,21 @@
       inherit (nixpkgs) lib;
 
       eachSystem = lib.flip lib.mapAttrs (
-        lib.genAttrs (import systems) (system: import nixpkgs { inherit system; })
+        lib.genAttrs (import systems) (system: nixpkgs.legacyPackages.${system})
       );
+
+      package = pkgs: pkgs.callPackage ./package.nix { version = self.shortRev or "latest"; };
     in
 
     {
-      packages = eachSystem (
-        system: pkgs: rec {
-          default = deja-view-nvim;
+      overlays.default = final: prev: {
+        vimPlugins = prev.vimPlugins.extend (_: _: { deja-view-nvim = package final; });
+      };
 
-          deja-view-nvim = pkgs.vimUtils.buildVimPlugin {
-            pname = "deja-view.nvim";
-            version = self.shortRev or "latest";
-            src = lib.fileset.toSource {
-              root = ./.;
-              fileset = lib.fileset.difference ./. (
-                lib.fileset.fileFilter (file: lib.hasSuffix "_spec.lua" file.name) ./.
-              );
-            };
-          };
+      packages = eachSystem (
+        _: pkgs: rec {
+          default = deja-view-nvim;
+          deja-view-nvim = package pkgs;
         }
       );
 
