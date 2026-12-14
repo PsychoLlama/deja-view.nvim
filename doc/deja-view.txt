@@ -30,7 +30,8 @@ the `setup` function:
   })
 
 Views are stored as JSON, one file per remembered buffer. File names are
-escaped and written flat, much like 'undodir'.
+escaped and written flat, much like 'undodir'. Paths too long to fit in a file
+name (over 255 bytes once escaped) are stored under their SHA-256 hash instead.
 
 ==============================================================================
 DRIVERS                                                     *deja-view-drivers*

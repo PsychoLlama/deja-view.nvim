@@ -2,11 +2,20 @@
 --- File names are escaped and written flat, much like vim's 'undodir'.
 local M = {}
 
---- Turn '/path/to/file' into '%path%to%file'.
+--- Longest file name, in bytes, that common file systems accept.
+local MAX_NAME_LENGTH = 255
+
+--- Turn '/path/to/file' into '%path%to%file'. Paths too long to fit in a
+--- single file name are hashed instead.
 --- @param path string
 --- @return string
 local function escape_path(path)
   local escaped = path:gsub('%%', '%%%%'):gsub('/', '%%')
+
+  if #escaped > MAX_NAME_LENGTH then
+    return vim.fn.sha256(path)
+  end
+
   return escaped
 end
 

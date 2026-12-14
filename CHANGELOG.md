@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `package.nix` and a flake overlay (`overlays.default`) build the plugin with
   the caller's nixpkgs, sparing them a second package set to evaluate.
 
+### Fixed
+
+- Files with very long paths no longer raise an error when saving their view.
+
 ## [0.2.0] - 2026-07-12
 
 ### Changed

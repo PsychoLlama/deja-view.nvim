@@ -25,6 +25,19 @@ describe('disk', function()
         disk.get_path('/100%')
       )
     end)
+
+    it('only hashes names over the file system limit', function()
+      local longest = '/' .. ('a'):rep(254)
+
+      assert.are.equal(
+        '%' .. ('a'):rep(254),
+        vim.fs.basename(disk.get_path(longest))
+      )
+      assert.are.equal(
+        vim.fn.sha256(longest .. 'a'),
+        vim.fs.basename(disk.get_path(longest .. 'a'))
+      )
+    end)
   end)
 
   it('round-trips a view through the file system', function()
@@ -32,6 +45,17 @@ describe('disk', function()
     disk.write('/path/to/file.txt', view)
 
     assert.are.same(view, disk.read('/path/to/file.txt'))
+  end)
+
+  it('round-trips views for paths too long to be a file name', function()
+    local prefix = '/' .. ('directory/'):rep(40)
+    local first = { lnum = 10, col = 2, topline = 5 }
+    local second = { lnum = 20, col = 4, topline = 15 }
+    disk.write(prefix .. 'first.txt', first)
+    disk.write(prefix .. 'second.txt', second)
+
+    assert.are.same(first, disk.read(prefix .. 'first.txt'))
+    assert.are.same(second, disk.read(prefix .. 'second.txt'))
   end)
 
   it('returns nil for unknown files', function()
